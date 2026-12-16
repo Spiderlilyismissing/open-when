@@ -209,7 +209,7 @@ textarea.inp.tall{min-height:200px;font-family:Georgia,serif}
 
 <script>
 'use strict';
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.0.1';
 const KEY = 'openwhen.v1';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -709,7 +709,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); }); });
     setInterval(() => reg.update(), 3600e3);
   });
-  let reloaded = false;
+  // Only reload when an existing version is replaced, not on the first install.
+  let reloaded = !navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
 }
 </script>
