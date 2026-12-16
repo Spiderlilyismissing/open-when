@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1715" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Open When: sealed letters, future dreams and goals that unlock letters when you reach them.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Open When</title>
+<style>
+:root{
+  --bg:#f6efe4;--card:#fffaf2;--ink:#2b2320;--muted:#7d6f66;--line:#e6dacb;
+  --accent:#c2524a;--accent2:#d9895b;--gold:#c99a3b;--ok:#4f8a5b;--seal:#b23b3b;
+  --shadow:0 2px 10px rgba(60,40,20,.08);--r:16px;
+}
+[data-theme=dark]{
+  --bg:#1c1715;--card:#2a2320;--ink:#f3e9df;--muted:#b3a295;--line:#3d332e;
+  --accent:#e0716a;--accent2:#e59a6d;--gold:#ddb35a;--ok:#77b884;--seal:#c84a4a;
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none}
+button,input,textarea,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;display:flex;align-items:center;gap:10px}
+header h1{font:600 24px/1.1 Georgia,"Times New Roman",serif;margin:0;flex:1}
+header .sub{font-size:13px;color:var(--muted);display:block;font-family:system-ui,sans-serif;font-weight:400;margin-top:3px}
+main{padding:4px 16px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer}
+nav button .i{font-size:21px;line-height:1}
+nav button[aria-current=page]{color:var(--accent);font-weight:600}
+.view{display:none}.view.on{display:block}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:7px 12px;font-size:14px;white-space:nowrap}
+.btn.block{width:100%}
+.btn:active{transform:scale(.98)}
+.icon-btn{border:0;background:var(--card);border:1px solid var(--line);border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.spacer{flex:1}
+.section-title{font:600 15px/1.2 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:20px 2px 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty .big{font-size:44px}
+
+/* envelopes */
+.env-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.env{position:relative;aspect-ratio:1.2;border-radius:12px;border:0;padding:0;cursor:pointer;background:var(--ecol,#e9d7bf);box-shadow:var(--shadow);overflow:hidden;text-align:left;color:#3a2c24}
+.env::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.5%,rgba(0,0,0,.07) 50%),linear-gradient(to bottom left,transparent 49.5%,rgba(0,0,0,.07) 50%)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:34%;background:var(--ecol,#e9d7bf);filter:brightness(.94);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .45s ease}
+.env .seal{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:var(--seal);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:2}
+.env .lbl{position:absolute;left:10px;right:10px;bottom:8px;z-index:2;font:600 13.5px/1.2 Georgia,serif}
+.env .lbl b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.env .lbl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font:500 11px/1.3 system-ui,sans-serif;opacity:.75;margin-top:2px}
+.env.locked .seal{background:#6f625a}
+.env.opened{opacity:.8}
+.env.opened .flap{transform:rotateX(180deg);filter:brightness(1.04)}
+.env.opened .seal{display:none}
+.env.ready{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--gold),var(--shadow)}}
+.env.opening .flap{transform:rotateX(180deg)}
+@media (prefers-reduced-motion:reduce){.env.ready{animation:none}.env .flap{transition:none}}
+
+/* letter reader */
+.paper{background:#fffdf7;color:#2f2621;border-radius:6px;padding:22px 20px;font:17px/1.65 Georgia,serif;white-space:pre-wrap;word-wrap:break-word;box-shadow:inset 0 0 0 1px #eadfcf;background-image:repeating-linear-gradient(transparent 0 27px,#efe5d6 27px 28px);background-position:0 22px}
+.paper h3{font:600 20px/1.3 Georgia,serif;margin:0 0 10px;white-space:normal}
+.paper .sig{text-align:right;margin-top:16px;font-style:italic}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,12,8,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.6}}
+.sheet h2{font:600 21px/1.2 Georgia,serif;margin:2px 0 14px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+.inp{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;outline:none}
+.inp:focus{border-color:var(--accent)}
+textarea.inp{min-height:110px;resize:vertical}
+textarea.inp.tall{min-height:200px;font-family:Georgia,serif}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.steps-dots{display:flex;gap:6px;margin-bottom:12px}
+.steps-dots i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps-dots i.on{background:var(--accent)}
+
+/* goals */
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:8px;transition:width .25s}
+.goal h4{margin:0;font-size:17px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.step:first-child{border-top:0}
+.step input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:none}
+.step.done span{text-decoration:line-through;color:var(--muted)}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--ink)}
+.badge.ok{background:var(--ok);color:#fff}
+.badge.gold{background:var(--gold);color:#fff}
+.badge.warn{background:var(--accent);color:#fff}
+
+/* dreams */
+.dream{display:flex;gap:12px;align-items:flex-start}
+.dream .em{font-size:30px;line-height:1;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--bg);flex:none}
+.dream h4{margin:0 0 2px;font-size:16px}
+.dream.achieved h4{text-decoration:line-through;text-decoration-color:var(--gold)}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:40;font-size:14px;max-width:90vw;box-shadow:var(--shadow);display:none}
+.toast.on{display:block;animation:up .2s ease}
+.update{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:41;display:none}
+.update.on{display:block}
+.fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:#fff;font-size:28px;box-shadow:0 6px 18px rgba(178,59,59,.35);cursor:pointer}
+.quote{font:italic 15px/1.5 Georgia,serif;color:var(--muted);padding:4px 4px 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hTitle">Open When<span class="sub" id="hSub">Letters for the moments that matter</span></h1>
+  <button class="icon-btn" id="themeBtn" aria-label="Change theme">🌓</button>
+</header>
+
+<main>
+  <!-- LETTERS -->
+  <section class="view on" id="v-letters" aria-label="Letters">
+    <div class="chips" id="letterFilter" role="group" aria-label="Filter letters">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="ready" aria-pressed="false">Ready to open</button>
+      <button class="chip" data-f="locked" aria-pressed="false">Locked</button>
+      <button class="chip" data-f="opened" aria-pressed="false">Opened</button>
+    </div>
+    <div id="letterList"></div>
+  </section>
+
+  <!-- DREAMS -->
+  <section class="view" id="v-dreams" aria-label="Future dreams">
+    <p class="quote">"A dream written down with a date becomes a goal." Picture who you want to be and why it matters.</p>
+    <div class="chips" id="horizonFilter" role="group" aria-label="Filter dreams">
+      <button class="chip" data-h="all" aria-pressed="true">All</button>
+      <button class="chip" data-h="1" aria-pressed="false">This year</button>
+      <button class="chip" data-h="5" aria-pressed="false">5 years</button>
+      <button class="chip" data-h="10" aria-pressed="false">10+ years</button>
+    </div>
+    <div id="dreamList"></div>
+  </section>
+
+  <!-- GOALS -->
+  <section class="view" id="v-goals" aria-label="Goals">
+    <div class="stat-row" id="goalStats"></div>
+    <div id="goalList"></div>
+  </section>
+
+  <!-- ME -->
+  <section class="view" id="v-me" aria-label="Settings">
+    <div class="card">
+      <label class="f" for="meName" style="margin-top:0">Your name</label>
+      <input class="inp" id="meName" placeholder="So letters can greet you" maxlength="40">
+      <label class="f">Theme</label>
+      <div class="seg" id="themeSeg">
+        <button data-t="auto" aria-pressed="true">Auto</button>
+        <button data-t="light" aria-pressed="false">Light</button>
+        <button data-t="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+    <div class="section-title">Share letters</div>
+    <div class="card">
+      <p class="small muted" style="margin-top:0">Write letters for someone you love, then send them a sealed pack. They import it in their own Open When app and the letters stay sealed until the right moment.</p>
+      <div class="row"><button class="btn small" id="sharePackBtn">Make a pack</button><button class="btn small ghost" id="importPackBtn">Open a pack</button></div>
+    </div>
+    <div class="section-title">Backup</div>
+    <div class="card">
+      <p class="small muted" style="margin-top:0">Everything stays on this device. No accounts, no ads, no tracking. Save a backup file now and then so you never lose a letter.</p>
+      <div class="row"><button class="btn small" id="exportBtn">Save backup</button><button class="btn small ghost" id="importBtn">Restore</button></div>
+      <input type="file" id="fileIn" accept=".json,.openwhen,application/json" class="hidden">
+    </div>
+    <div class="section-title">Danger zone</div>
+    <div class="card"><button class="btn small ghost" id="wipeBtn" style="color:var(--accent)">Erase everything</button></div>
+    <p class="small muted" style="text-align:center">Open When <span id="ver"></span> · made with love</p>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="Add">＋</button>
+
+<nav aria-label="Sections">
+  <button data-v="letters" aria-current="page"><span class="i">✉️</span>Letters</button>
+  <button data-v="dreams"><span class="i">🌠</span>Dreams</button>
+  <button data-v="goals"><span class="i">🎯</span>Goals</button>
+  <button data-v="me"><span class="i">⚙️</span>Me</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<button class="btn small update" id="updateBtn">A new version is ready · Update</button>
+
+<script>
+'use strict';
+const APP_VERSION = '1.0';
+const KEY = 'openwhen.v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const today = () => new Date().toISOString().slice(0, 10);
+const DAY = 864e5;
+
+const COLORS = ['#e9d7bf', '#f2c6c2', '#c9dcc6', '#c8d6ea', '#e6cfe8', '#f3dfa8'];
+const SUGGEST = ["you're sad", "you can't sleep", "you miss me", "you need a laugh", "you're stressed",
+  "you feel like giving up", "you're proud of yourself", "it's your birthday", "you feel lonely",
+  "you need motivation", "it's a new year", "you doubt yourself", "you're angry", "it's raining", "you finally made it"];
+const AREAS = [
+  ['career', '💼', 'Career'], ['health', '💪', 'Health'], ['love', '💞', 'Love & family'], ['travel', '✈️', 'Travel'],
+  ['growth', '🌱', 'Growth'], ['money', '💰', 'Money'], ['creative', '🎨', 'Creative'], ['home', '🏡', 'Home'], ['fun', '🎉', 'Fun']];
+const AREA = Object.fromEntries(AREAS.map(a => [a[0], a]));
+const HORIZON = {1: 'This year', 5: 'In 5 years', 10: '10+ years'};
+
+/* ---------- state ---------- */
+let S;
+function blank() { return {letters: [], dreams: [], goals: [], settings: {name: '', theme: 'auto'}}; }
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch { S = null; }
+  if (!S) { S = blank(); seed(); }
+  S.letters ||= []; S.dreams ||= []; S.goals ||= []; S.settings ||= {name: '', theme: 'auto'};
+}
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 120); }
+function saveNow() { clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Storage is full: save a backup and remove some letters'); } }
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+
+function seed() {
+  const now = Date.now();
+  S.letters.push({id: uid(), title: 'you just installed this app', body:
+`Hi you,
+
+This is your first sealed letter. Open When is a little box of envelopes for later.
+
+Write letters to your future self, or to someone you love, and seal them until the moment they're needed: a sad day, a birthday, or the day you reach a goal.
+
+In Dreams, picture who you want to become. In Goals, turn a dream into steps, and seal a letter that only opens when you finish.
+
+Go make something worth opening.`,
+    from: 'Open When', unlockAt: null, goalId: null, color: COLORS[5], createdAt: now, openedAt: null});
+}
+
+/* ---------- helpers ---------- */
+function goalById(id) { return S.goals.find(g => g.id === id); }
+function dreamById(id) { return S.dreams.find(d => d.id === id); }
+function letterState(l) {
+  if (l.openedAt) return 'opened';
+  if (l.unlockAt && new Date(l.unlockAt + 'T00:00:00').getTime() > Date.now()) return 'locked';
+  if (l.goalId) { const g = goalById(l.goalId); if (g && !g.doneAt) return 'locked'; }
+  return 'ready';
+}
+function lockReason(l) {
+  const parts = [];
+  if (l.unlockAt) {
+    const ms = new Date(l.unlockAt + 'T00:00:00').getTime() - Date.now();
+    if (ms > 0) { const d = Math.ceil(ms / DAY); parts.push(d === 1 ? 'Opens tomorrow' : `Opens in ${d} days`); }
+  }
+  if (l.goalId) { const g = goalById(l.goalId); if (g && !g.doneAt) parts.push(`When you finish "${g.title}"`); }
+  return parts.join(' · ');
+}
+function fmtDate(t) { return new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}); }
+function goalPct(g) { if (g.doneAt) return 100; if (!g.steps.length) return 0; return Math.round(100 * g.steps.filter(s => s.done).length / g.steps.length); }
+function daysLeft(d) { return Math.ceil((new Date(d + 'T23:59:59').getTime() - Date.now()) / DAY); }
+
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- theme ---------- */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const t = S.settings.theme === 'auto' ? (mq.matches ? 'dark' : 'light') : S.settings.theme;
+  document.documentElement.dataset.theme = t;
+  $$('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === S.settings.theme));
+}
+mq.addEventListener?.('change', applyTheme);
+
+/* ---------- navigation ---------- */
+let view = 'letters';
+const HEAD = {
+  letters: ['Open When', 'Letters for the moments that matter'],
+  dreams: ['Future dreams', 'Who you want to become'],
+  goals: ['Goals', 'Dreams with a plan and a date'],
+  me: ['Me', 'Settings, sharing & backup']};
+function go(v) {
+  view = v;
+  $$('nav button').forEach(b => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $('#hTitle').firstChild.textContent = HEAD[v][0];
+  $('#hSub').textContent = HEAD[v][1];
+  $('#fab').classList.toggle('hidden', v === 'me');
+  $('#fab').setAttribute('aria-label', {letters: 'Write a letter', dreams: 'Add a dream', goals: 'Set a goal'}[v] || 'Add');
+  render(v);
+  scrollTo(0, 0);
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+
+function render(v = view) {
+  if (v === 'letters') renderLetters();
+  else if (v === 'dreams') renderDreams();
+  else if (v === 'goals') renderGoals();
+  else renderMe();
+}
+
+/* ---------- letters ---------- */
+let letterF = 'all';
+$('#letterFilter').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  letterF = b.dataset.f; $$('#letterFilter .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderLetters();
+});
+function renderLetters() {
+  const order = {ready: 0, locked: 1, opened: 2};
+  const all = S.letters.map(l => [l, letterState(l)]);
+  const list = all.filter(([, s]) => letterF === 'all' || s === letterF)
+    .sort((a, b) => order[a[1]] - order[b[1]] || b[0].createdAt - a[0].createdAt);
+  const readyN = all.filter(x => x[1] === 'ready').length;
+  $('#letterFilter [data-f=ready]').textContent = readyN ? `Ready to open (${readyN})` : 'Ready to open';
+  if (!list.length) {
+    $('#letterList').innerHTML = `<div class="empty"><div class="big">✉️</div><p>${letterF === 'all' ? 'No letters yet. Tap ＋ to write your first one.' : 'Nothing here yet.'}</p></div>`;
+    return;
+  }
+  $('#letterList').innerHTML = '<div class="env-grid">' + list.map(([l, s]) => `
+    <button class="env ${s}" data-id="${l.id}" style="--ecol:${esc(l.color || COLORS[0])}" aria-label="Open when ${esc(l.title)}, ${s}">
+      <span class="flap"></span><span class="seal">${s === 'locked' ? '🔒' : '♥'}</span>
+      <span class="lbl"><b>Open when ${esc(l.title)}</b><small>${s === 'locked' ? esc(lockReason(l)) : s === 'opened' ? 'Opened ' + fmtDate(l.openedAt) : (l.from ? 'From ' + esc(l.from) : 'Sealed · ready')}</small></span>
+    </button>`).join('') + '</div>';
+}
+$('#letterList').addEventListener('click', e => {
+  const b = e.target.closest('.env'); if (!b) return;
+  const l = S.letters.find(x => x.id === b.dataset.id); if (!l) return;
+  const s = letterState(l);
+  if (s === 'locked') return lockedSheet(l);
+  if (s === 'ready') {
+    b.classList.add('opening');
+    setTimeout(() => { l.openedAt = Date.now(); save(); readLetter(l, true); renderLetters(); }, 420);
+  } else readLetter(l);
+});
+
+function lockedSheet(l) {
+  openSheet(`<h2>Still sealed 🔒</h2>
+    <p>Open when <b>${esc(l.title)}</b></p>
+    <p class="muted">${esc(lockReason(l))}</p>
+    <p class="small muted">Good things are worth waiting for.</p>
+    <div class="row" style="margin-top:16px"><button class="btn ghost small" data-act="edit">Edit</button><span class="spacer"></span><button class="btn small" data-act="close">OK</button></div>`,
+  {edit: () => letterEditor(l)});
+}
+function readLetter(l, fresh) {
+  const greet = S.settings.name ? `Dear ${esc(S.settings.name)},\n\n` : '';
+  openSheet(`${fresh ? '<p class="small muted" style="margin-top:0">✨ You opened a letter</p>' : ''}
+    <div class="paper"><h3>Open when ${esc(l.title)}</h3>${l.body.startsWith('Dear') || l.body.startsWith('Hi') ? '' : greet}${esc(l.body)}${l.from ? `<div class="sig">— ${esc(l.from)}</div>` : ''}</div>
+    <p class="small muted">Written ${fmtDate(l.createdAt)}${l.openedAt ? ' · opened ' + fmtDate(l.openedAt) : ''}</p>
+    <div class="row"><button class="btn ghost small" data-act="reseal">Reseal</button><button class="btn ghost small" data-act="edit">Edit</button><span class="spacer"></span><button class="btn small" data-act="close">Close</button></div>`,
+  {reseal: () => { l.openedAt = null; save(); closeSheet(); renderLetters(); toast('Sealed again'); },
+   edit: () => letterEditor(l)});
+}
+
+function letterEditor(l, preset = {}) {
+  const isNew = !l;
+  const d = l ? {...l} : {title: '', body: '', from: S.settings.name || '', unlockAt: null, goalId: null, color: COLORS[Math.floor(Math.random() * COLORS.length)], ...preset};
+  const goals = S.goals.filter(g => !g.doneAt || g.id === d.goalId);
+  openSheet(`<h2>${isNew ? 'Write a letter' : 'Edit letter'}</h2>
+    <label class="f" for="lTitle">Open when…</label>
+    <input class="inp" id="lTitle" maxlength="80" placeholder="you're having a bad day" value="${esc(d.title)}">
+    <div class="chips" id="lSug" style="margin-top:8px">${SUGGEST.map(s => `<button class="chip" type="button">${esc(s)}</button>`).join('')}</div>
+    <label class="f" for="lBody">Your letter</label>
+    <textarea class="inp tall" id="lBody" placeholder="Write from the heart…">${esc(d.body)}</textarea>
+    <label class="f" for="lFrom">Signed</label>
+    <input class="inp" id="lFrom" maxlength="40" placeholder="Your name, or 'Past you'" value="${esc(d.from)}">
+    <label class="f" for="lDate">Keep sealed until (optional)</label>
+    <input class="inp" id="lDate" type="date" min="${today()}" value="${esc(d.unlockAt || '')}">
+    <label class="f" for="lGoal">Unlocks when I reach a goal (optional)</label>
+    <select class="inp" id="lGoal"><option value="">No goal</option>${goals.map(g => `<option value="${g.id}" ${g.id === d.goalId ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}</select>
+    <label class="f">Envelope</label>
+    <div class="swatches" id="lCol">${COLORS.map(c => `<button type="button" class="sw" style="background:${c}" data-c="${c}" aria-label="Colour" aria-pressed="${c === d.color}"></button>`).join('')}</div>
+    <div class="row" style="margin-top:20px">${isNew ? '' : '<button class="btn ghost small" data-act="del" style="color:var(--accent)">Delete</button>'}<span class="spacer"></span><button class="btn ghost small" data-act="close">Cancel</button><button class="btn small" data-act="save">Seal it</button></div>`,
+  {
+    save: () => {
+      const title = $('#lTitle').value.trim().replace(/^open when\s*/i, ''), body = $('#lBody').value.trim();
+      if (!title) return toast('Finish the "Open when…" line');
+      if (!body) return toast('Write something inside');
+      const out = l || {id: uid(), createdAt: Date.now(), openedAt: null};
+      Object.assign(out, {title, body, from: $('#lFrom').value.trim(), unlockAt: $('#lDate').value || null,
+        goalId: $('#lGoal').value || null, color: $('#lCol [aria-pressed=true]')?.dataset.c || COLORS[0]});
+      if (!l) S.letters.push(out);
+      save(); closeSheet(); render(); toast(isNew ? 'Letter sealed ✉️' : 'Saved');
+      preset.after?.(out);
+    },
+    del: () => { if (!confirm('Delete this letter for good?')) return; S.letters = S.letters.filter(x => x !== l); save(); closeSheet(); render(); },
+  });
+  $('#lSug').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { $('#lTitle').value = c.textContent; $('#lBody').focus(); } });
+  $('#lCol').addEventListener('click', e => { const c = e.target.closest('.sw'); if (c) $$('#lCol .sw').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+}
+
+/* ---------- dreams ---------- */
+let horizonF = 'all';
+$('#horizonFilter').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  horizonF = b.dataset.h; $$('#horizonFilter .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderDreams();
+});
+function renderDreams() {
+  const list = S.dreams.filter(d => horizonF === 'all' || String(d.horizon) === horizonF)
+    .sort((a, b) => (!!a.achievedAt - !!b.achievedAt) || a.horizon - b.horizon || b.createdAt - a.createdAt);
+  if (!list.length) {
+    $('#dreamList').innerHTML = `<div class="empty"><div class="big">🌠</div><p>${S.dreams.length ? 'No dreams in this timeframe.' : 'What does your future look like? Tap ＋ to add a dream: a career, a place, a person you want to become.'}</p></div>`;
+    return;
+  }
+  $('#dreamList').innerHTML = list.map(d => {
+    const gs = S.goals.filter(g => g.dreamId === d.id);
+    const done = gs.filter(g => g.doneAt).length;
+    const a = AREA[d.area] || AREAS[4];
+    return `<div class="card dream ${d.achievedAt ? 'achieved' : ''}" data-id="${d.id}">
+      <div class="em">${esc(a[1])}</div>
+      <div style="flex:1;min-width:0">
+        <h4>${esc(d.title)}</h4>
+        <div class="small muted">${esc(a[2])} · ${HORIZON[d.horizon] || ''}${d.achievedAt ? ' · <span class="badge gold">Came true ' + fmtDate(d.achievedAt) + '</span>' : ''}</div>
+        ${d.why ? `<p class="small" style="margin:6px 0 0">${esc(d.why)}</p>` : ''}
+        <div class="row small muted" style="margin-top:8px">${gs.length ? `🎯 ${done}/${gs.length} goals done` : 'No goals yet'}<span class="spacer"></span>
+          <button class="btn ghost small" data-act="goal">＋ Goal</button><button class="btn ghost small" data-act="edit">Edit</button></div>
+      </div></div>`;
+  }).join('');
+}
+$('#dreamList').addEventListener('click', e => {
+  const card = e.target.closest('.dream'); if (!card) return;
+  const d = dreamById(card.dataset.id), act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'goal') goalWizard({dreamId: d.id});
+  else dreamEditor(d);
+});
+function dreamEditor(d) {
+  const isNew = !d;
+  const x = d ? {...d} : {title: '', area: 'growth', horizon: 5, why: '', feel: ''};
+  openSheet(`<h2>${isNew ? 'Dream about your future' : 'Edit dream'}</h2>
+    <label class="f" for="dTitle">I want to…</label>
+    <input class="inp" id="dTitle" maxlength="100" placeholder="live by the sea, run my own studio, feel at peace…" value="${esc(x.title)}">
+    <label class="f">Part of life</label>
+    <div class="chips" id="dArea" style="flex-wrap:wrap">${AREAS.map(a => `<button type="button" class="chip" data-a="${a[0]}" aria-pressed="${a[0] === x.area}">${a[1]} ${a[2]}</button>`).join('')}</div>
+    <label class="f">When</label>
+    <div class="seg" id="dHor">${[1, 5, 10].map(h => `<button type="button" data-h="${h}" aria-pressed="${h == x.horizon}">${HORIZON[h]}</button>`).join('')}</div>
+    <label class="f" for="dWhy">Why does this matter to you?</label>
+    <textarea class="inp" id="dWhy" placeholder="When it gets hard, this is what you'll read.">${esc(x.why)}</textarea>
+    <label class="f" for="dFeel">How will it feel when it comes true?</label>
+    <textarea class="inp" id="dFeel" style="min-height:70px" placeholder="Close your eyes and picture it…">${esc(x.feel || '')}</textarea>
+    <div class="row" style="margin-top:20px">${isNew ? '' : `<button class="btn ghost small" data-act="del" style="color:var(--accent)">Delete</button><button class="btn ghost small" data-act="true">${x.achievedAt ? 'Not yet' : '✨ It came true'}</button>`}<span class="spacer"></span><button class="btn ghost small" data-act="close">Cancel</button><button class="btn small" data-act="save">Save</button></div>`,
+  {
+    save: () => {
+      const title = $('#dTitle').value.trim(); if (!title) return toast('Name your dream');
+      const out = d || {id: uid(), createdAt: Date.now(), achievedAt: null};
+      Object.assign(out, {title, area: $('#dArea [aria-pressed=true]')?.dataset.a || 'growth', horizon: +($('#dHor [aria-pressed=true]')?.dataset.h || 5),
+        why: $('#dWhy').value.trim(), feel: $('#dFeel').value.trim()});
+      if (!d) S.dreams.push(out);
+      save(); closeSheet(); renderDreams();
+      if (isNew) openSheet(`<h2>Dream saved 🌠</h2><p>Dreams come true one step at a time. Want to set a goal for it now?</p>
+        <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn ghost small" data-act="close">Later</button><button class="btn small" data-act="g">Set a goal</button></div>`,
+        {g: () => goalWizard({dreamId: out.id})});
+    },
+    del: () => { if (!confirm('Delete this dream? Its goals are kept.')) return; S.dreams = S.dreams.filter(z => z !== d); S.goals.forEach(g => { if (g.dreamId === d.id) g.dreamId = null; }); save(); closeSheet(); renderDreams(); },
+    true: () => { d.achievedAt = d.achievedAt ? null : Date.now(); save(); closeSheet(); renderDreams(); if (d.achievedAt) toast('A dream came true. Be proud ✨'); },
+  });
+  pick('#dArea', 'chip'); pick('#dHor', 'button');
+}
+function pick(sel, cls) {
+  $(sel).addEventListener('click', e => { const b = e.target.closest(cls === 'chip' ? '.chip' : 'button'); if (b) $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+}
+
+/* ---------- goals ---------- */
+function renderGoals() {
+  const active = S.goals.filter(g => !g.doneAt).sort((a, b) => (a.deadline || '9') < (b.deadline || '9') ? -1 : 1);
+  const done = S.goals.filter(g => g.doneAt).sort((a, b) => b.doneAt - a.doneAt);
+  const stepsDone = S.goals.reduce((n, g) => n + g.steps.filter(s => s.done).length, 0);
+  $('#goalStats').innerHTML = `<div class="stat"><b>${active.length}</b><span>in progress</span></div><div class="stat"><b>${done.length}</b><span>achieved</span></div><div class="stat"><b>${stepsDone}</b><span>steps taken</span></div>`;
+  if (!S.goals.length) {
+    $('#goalList').innerHTML = `<div class="empty"><div class="big">🎯</div><p>Turn a dream into a plan. Tap ＋ to set your first goal, break it into steps and seal a reward letter for when you finish.</p></div>`;
+    return;
+  }
+  $('#goalList').innerHTML = (active.length ? active.map(goalCard).join('') : '<p class="muted small">No active goals. Time for a new one?</p>')
+    + (done.length ? '<div class="section-title">Achieved 🏆</div>' + done.map(goalCard).join('') : '');
+}
+function goalCard(g) {
+  const pct = goalPct(g), dr = g.dreamId && dreamById(g.dreamId);
+  const reward = S.letters.find(l => l.goalId === g.id);
+  let due = '';
+  if (g.doneAt) due = `<span class="badge ok">Done ${fmtDate(g.doneAt)}</span>`;
+  else if (g.deadline) { const n = daysLeft(g.deadline); due = n < 0 ? `<span class="badge warn">${-n}d overdue</span>` : `<span class="badge">${n === 0 ? 'Due today' : n + 'd left'}</span>`; }
+  return `<div class="card goal" data-id="${g.id}">
+    <div class="row"><h4 style="flex:1">${esc(g.title)}</h4>${due}</div>
+    ${dr ? `<div class="small muted">🌠 ${esc(dr.title)}</div>` : ''}
+    ${g.why ? `<p class="small" style="margin:6px 0"><i>Why:</i> ${esc(g.why)}</p>` : ''}
+    <div class="row" style="margin:8px 0 4px"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div><b class="small pct">${pct}%</b></div>
+    <div class="steps">${g.steps.map(s => `<label class="step ${s.done ? 'done' : ''}" data-s="${s.id}"><input type="checkbox" ${s.done ? 'checked' : ''} ${g.doneAt ? 'disabled' : ''}><span>${esc(s.text)}</span></label>`).join('')}</div>
+    ${reward ? `<div class="small muted" style="margin-top:6px">${letterState(reward) === 'locked' ? '🔒 A sealed letter is waiting for you here' : '💌 Reward letter unlocked'}</div>` : ''}
+    <div class="row" style="margin-top:10px"><button class="btn ghost small" data-act="edit">Edit</button>${!reward && !g.doneAt ? '<button class="btn ghost small" data-act="reward">💌 Seal a reward</button>' : ''}<span class="spacer"></span>
+      ${g.doneAt ? '' : '<button class="btn small" data-act="done">Achieved!</button>'}</div>
+  </div>`;
+}
+$('#goalList').addEventListener('change', e => {
+  const cb = e.target; if (cb.type !== 'checkbox') return;
+  const card = cb.closest('.goal'), g = goalById(card.dataset.id), step = g.steps.find(s => s.id === cb.closest('.step').dataset.s);
+  step.done = cb.checked; save();
+  cb.closest('.step').classList.toggle('done', step.done);
+  const pct = goalPct(g); card.querySelector('.bar i').style.width = pct + '%'; card.querySelector('.pct').textContent = pct + '%';
+  if (g.steps.length && g.steps.every(s => s.done)) setTimeout(() => confirmDone(g), 250);
+});
+$('#goalList').addEventListener('click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
+  const g = goalById(e.target.closest('.goal').dataset.id);
+  if (act === 'edit') goalWizard(g);
+  else if (act === 'done') confirmDone(g);
+  else if (act === 'reward') letterEditor(null, {title: `you achieve "${g.title}"`, goalId: g.id, from: 'Past you'});
+});
+function confirmDone(g) {
+  openSheet(`<h2>Did you do it? 🎉</h2><p>Mark <b>${esc(g.title)}</b> as achieved?</p>
+    <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn ghost small" data-act="close">Not yet</button><button class="btn small" data-act="yes">Yes, I did it!</button></div>`,
+  {yes: () => completeGoal(g)});
+}
+function completeGoal(g) {
+  g.doneAt = Date.now(); g.steps.forEach(s => s.done = true); save(); closeSheet(); renderGoals();
+  const unlocked = S.letters.filter(l => l.goalId === g.id && letterState(l) === 'ready');
+  celebrate();
+  if (unlocked.length) openSheet(`<h2>You did it! 🏆</h2><p>Past you saw this coming. ${unlocked.length > 1 ? unlocked.length + ' letters' : 'A letter'} just unlocked.</p>
+    <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn ghost small" data-act="close">Later</button><button class="btn small" data-act="open">Open it now</button></div>`,
+    {open: () => { go('letters'); const l = unlocked[0]; l.openedAt = Date.now(); save(); renderLetters(); readLetter(l, true); }});
+  else toast('Goal achieved! Be proud 🏆');
+}
+function celebrate() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:50';
+  c.width = innerWidth; c.height = innerHeight; document.body.append(c);
+  const x = c.getContext('2d'), cols = ['#c2524a', '#d9895b', '#c99a3b', '#4f8a5b', '#7a8ed6', '#e6a6c9'];
+  const p = Array.from({length: 90}, () => ({x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 12, vy: Math.random() * -11 - 3, s: Math.random() * 6 + 4, c: cols[Math.random() * 6 | 0], r: Math.random() * 6}));
+  const t0 = performance.now();
+  (function f(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    p.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .35; q.r += .1; x.save(); x.translate(q.x, q.y); x.rotate(q.r); x.fillStyle = q.c; x.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2); x.restore(); });
+    t - t0 < 1800 ? requestAnimationFrame(f) : c.remove();
+  })(t0);
+}
+
+/* goal wizard */
+function goalWizard(existing) {
+  const isNew = !existing || !existing.id;
+  const g = isNew ? {title: '', why: '', dreamId: existing?.dreamId || null, deadline: '', steps: []} : JSON.parse(JSON.stringify(existing));
+  let step = 0, reward = {write: isNew, body: ''};
+  const N = isNew ? 5 : 4;
+  const dreams = S.dreams.filter(d => !d.achievedAt || d.id === g.dreamId);
+  const quick = [['1 month', 30], ['3 months', 91], ['6 months', 182], ['1 year', 365]];
+  function screen() {
+    const dots = '<div class="steps-dots">' + Array.from({length: N}, (_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('') + '</div>';
+    let body = '';
+    if (step === 0) body = `<h2>${isNew ? 'Set a goal' : 'Edit goal'}</h2>
+      <label class="f" for="gTitle">What do you want to achieve?</label>
+      <input class="inp" id="gTitle" maxlength="100" placeholder="Run a 5K, save R10 000, finish my portfolio…" value="${esc(g.title)}">
+      <p class="small muted">Make it specific and measurable: you should know the exact moment it's done.</p>
+      <label class="f" for="gDream">Which dream does it move you toward?</label>
+      <select class="inp" id="gDream"><option value="">Not linked</option>${dreams.map(d => `<option value="${d.id}" ${d.id === g.dreamId ? 'selected' : ''}>${esc((AREA[d.area] || AREAS[4])[1] + ' ' + d.title)}</option>`).join('')}</select>`;
+    else if (step === 1) body = `<h2>Why does it matter?</h2>
+      <label class="f" for="gWhy">Your reason</label>
+      <textarea class="inp" id="gWhy" placeholder="On the days you want to quit, this is what you'll see.">${esc(g.why)}</textarea>
+      ${g.dreamId && dreamById(g.dreamId)?.why ? `<p class="small muted">Your dream's reason: <i>${esc(dreamById(g.dreamId).why)}</i></p>` : ''}`;
+    else if (step === 2) body = `<h2>By when?</h2>
+      <div class="chips" id="gQuick" style="flex-wrap:wrap">${quick.map(q => `<button type="button" class="chip" data-d="${q[1]}">${q[0]}</button>`).join('')}</div>
+      <label class="f" for="gDate">Deadline</label>
+      <input class="inp" id="gDate" type="date" value="${esc(g.deadline)}">
+      <p class="small muted">A date turns a wish into a commitment. You can change it later.</p>`;
+    else if (step === 3) body = `<h2>Break it down</h2>
+      <p class="small muted" style="margin-top:0">Small steps you can tick off. The first one should be doable this week.</p>
+      <div id="gSteps">${g.steps.map((s, i) => `<div class="row" style="margin-bottom:6px"><input class="inp" data-i="${i}" value="${esc(s.text)}" maxlength="120"><button type="button" class="icon-btn" data-rm="${i}" aria-label="Remove step">✕</button></div>`).join('')}</div>
+      <div class="row"><input class="inp" id="gNew" placeholder="Add a step…" maxlength="120"><button type="button" class="icon-btn" id="gAdd" aria-label="Add step">＋</button></div>`;
+    else body = `<h2>Seal a reward 💌</h2>
+      <p class="small muted" style="margin-top:0">Write a letter to the future you who finished this. It stays sealed until you mark the goal as achieved.</p>
+      <div class="seg" id="gRew"><button type="button" data-w="1" aria-pressed="${reward.write}">Write one</button><button type="button" data-w="0" aria-pressed="${!reward.write}">Skip</button></div>
+      <div id="gRewBox" class="${reward.write ? '' : 'hidden'}"><label class="f" for="gLetter">Open when you achieve "${esc(g.title)}"</label>
+      <textarea class="inp tall" id="gLetter" placeholder="Dear future me, if you're reading this, you did it…">${esc(reward.body)}</textarea></div>`;
+    const last = step === N - 1;
+    openSheet(dots + body + `<div class="row" style="margin-top:20px">${!isNew && step === 0 ? '<button class="btn ghost small" data-act="del" style="color:var(--accent)">Delete</button>' : ''}${step ? '<button class="btn ghost small" data-act="back">Back</button>' : ''}<span class="spacer"></span><button class="btn ghost small" data-act="close">Cancel</button><button class="btn small" data-act="next">${last ? (isNew ? 'Start goal' : 'Save') : 'Next'}</button></div>`,
+      {next, back: () => { collect(); step--; screen(); }, del}, true);
+    if (step === 2) $('#gQuick').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) $('#gDate').value = new Date(Date.now() + c.dataset.d * DAY).toISOString().slice(0, 10); });
+    if (step === 3) {
+      const add = () => { const v = $('#gNew').value.trim(); if (!v) return; $('#gNew').value = ''; collect(); g.steps.push({id: uid(), text: v, done: false}); screen(); $('#gNew').focus(); };
+      $('#gAdd').onclick = add; $('#gNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+      $('#gSteps').addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) { collect(); g.steps.splice(+r.dataset.rm, 1); screen(); } });
+    }
+    if (step === 4) $('#gRew').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; reward.write = b.dataset.w === '1'; $$('#gRew button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#gRewBox').classList.toggle('hidden', !reward.write); });
+    const f = $('#sheet .inp'); if (f && step !== 2) setTimeout(() => f.focus({preventScroll: true}), 30);
+  }
+  function collect() {
+    if (step === 0) { g.title = $('#gTitle').value.trim(); g.dreamId = $('#gDream').value || null; }
+    if (step === 1) g.why = $('#gWhy').value.trim();
+    if (step === 2) g.deadline = $('#gDate').value;
+    if (step === 3) { $$('#gSteps .inp').forEach(i => g.steps[+i.dataset.i].text = i.value.trim()); g.steps = g.steps.filter(s => s.text); const v = $('#gNew').value.trim(); if (v) g.steps.push({id: uid(), text: v, done: false}); }
+    if (step === 4) reward.body = $('#gLetter').value.trim();
+  }
+  function next() {
+    collect();
+    if (step === 0 && !g.title) return toast('Name your goal');
+    if (step === 3 && !g.steps.length) return toast('Add at least one step');
+    if (step < N - 1) { step++; return screen(); }
+    if (isNew) {
+      const ng = {...g, id: uid(), createdAt: Date.now(), doneAt: null};
+      S.goals.push(ng);
+      if (reward.write && reward.body) S.letters.push({id: uid(), title: `you achieve "${ng.title}"`, body: reward.body, from: 'Past you', unlockAt: null, goalId: ng.id, color: COLORS[5], createdAt: Date.now(), openedAt: null});
+      toast(reward.write && reward.body ? 'Goal set, reward sealed 💌' : 'Goal set 🎯');
+    } else Object.assign(existing, {title: g.title, why: g.why, dreamId: g.dreamId, deadline: g.deadline, steps: g.steps});
+    save(); closeSheet(); go('goals');
+  }
+  function del() {
+    if (!confirm('Delete this goal? Letters linked to it will unlock.')) return;
+    S.goals = S.goals.filter(x => x !== existing); S.letters.forEach(l => { if (l.goalId === existing.id) l.goalId = null; });
+    save(); closeSheet(); renderGoals();
+  }
+  screen();
+}
+
+/* ---------- sheet ---------- */
+let sheetActs = {};
+function openSheet(html, acts = {}) {
+  sheetActs = acts; $('#sheet').innerHTML = html; $('#sheetBg').classList.add('on'); $('#sheet').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() { $('#sheetBg').classList.remove('on'); $('#sheet').innerHTML = ''; document.body.style.overflow = ''; }
+$('#sheet').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+  if (a === 'close') return closeSheet();
+  sheetActs[a]?.();
+});
+$('#sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg') closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheetBg').classList.contains('on')) closeSheet(); });
+
+$('#fab').addEventListener('click', () => {
+  if (view === 'letters') letterEditor(null);
+  else if (view === 'dreams') dreamEditor(null);
+  else if (view === 'goals') goalWizard(null);
+});
+
+/* ---------- me ---------- */
+function renderMe() { $('#meName').value = S.settings.name || ''; $('#ver').textContent = 'v' + APP_VERSION; }
+$('#meName').addEventListener('input', e => { S.settings.name = e.target.value.trim(); save(); });
+$('#themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.settings.theme = b.dataset.t; save(); applyTheme(); } });
+$('#themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme; S.settings.theme = cur === 'dark' ? 'light' : 'dark'; save(); applyTheme();
+});
+
+function download(name, obj) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], {type: 'application/json'}));
+  a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('#exportBtn').addEventListener('click', () => { saveNow(); download(`open-when-backup-${today()}.json`, {app: 'openwhen', kind: 'backup', v: 1, data: S}); toast('Backup saved'); });
+let importMode = 'backup';
+$('#importBtn').addEventListener('click', () => { importMode = 'backup'; $('#fileIn').click(); });
+$('#importPackBtn').addEventListener('click', () => { importMode = 'pack'; $('#fileIn').click(); });
+$('#fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let j; try { j = JSON.parse(await f.text()); } catch { return toast("That file can't be read"); }
+  if (j?.app !== 'openwhen') return toast("That isn't an Open When file");
+  if (j.kind === 'pack') {
+    const ls = (j.letters || []).filter(l => l && l.title && l.body).map(l => ({id: uid(), title: String(l.title).slice(0, 80), body: String(l.body), from: String(l.from || j.from || ''),
+      unlockAt: /^\d{4}-\d{2}-\d{2}$/.test(l.unlockAt) ? l.unlockAt : null, goalId: null, color: COLORS.includes(l.color) ? l.color : COLORS[1], createdAt: Date.now(), openedAt: null}));
+    S.letters.push(...ls); save(); go('letters'); toast(`${ls.length} sealed letter${ls.length === 1 ? '' : 's'} from ${j.from || 'someone'} 💌`);
+  } else if (j.kind === 'backup' && j.data) {
+    if (!confirm('Replace everything on this device with the backup?')) return;
+    localStorage.setItem(KEY, JSON.stringify({...blank(), ...j.data})); load(); applyTheme(); go('letters'); toast('Restored');
+  } else toast("That file can't be read");
+});
+$('#sharePackBtn').addEventListener('click', () => {
+  const ls = S.letters.filter(l => !l.goalId);
+  if (!ls.length) return toast('Write some letters first');
+  openSheet(`<h2>Make a pack 💌</h2><p class="small muted" style="margin-top:0">Pick the letters to send. They arrive sealed, and date locks travel with them.</p>
+    <label class="f" for="pFrom">From</label><input class="inp" id="pFrom" value="${esc(S.settings.name)}" maxlength="40" placeholder="Your name">
+    <div class="card" style="margin-top:12px" id="pList">${ls.map(l => `<label class="step"><input type="checkbox" value="${l.id}" checked><span>Open when ${esc(l.title)}${l.unlockAt ? ` <span class="small muted">· ${esc(l.unlockAt)}</span>` : ''}</span></label>`).join('')}</div>
+    <p class="small muted">Tip: they can read the file if they open it in a text editor, so send it to someone you trust to wait.</p>
+    <div class="row"><span class="spacer"></span><button class="btn ghost small" data-act="close">Cancel</button><button class="btn small" data-act="go">Save pack</button></div>`,
+  {go: () => {
+    const ids = $$('#pList input:checked').map(i => i.value); if (!ids.length) return toast('Pick at least one');
+    const from = $('#pFrom').value.trim();
+    download(`open-when-letters${from ? '-from-' + from.replace(/[^\w-]+/g, '-').toLowerCase() : ''}.json`,
+      {app: 'openwhen', kind: 'pack', v: 1, from, letters: S.letters.filter(l => ids.includes(l.id)).map(({title, body, from: f, unlockAt, color}) => ({title, body, from: f || from, unlockAt, color}))});
+    closeSheet(); toast('Pack saved. Send it to them!');
+  }});
+});
+$('#wipeBtn').addEventListener('click', () => {
+  if (!confirm('Erase every letter, dream and goal on this device? This cannot be undone.')) return;
+  S = blank(); saveNow(); applyTheme(); go('letters'); toast('Erased');
+});
+
+/* ---------- boot ---------- */
+load(); applyTheme(); render();
+setInterval(() => { if (view === 'letters' && !document.hidden) renderLetters(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const ask = w => { $('#updateBtn').classList.add('on'); $('#updateBtn').onclick = () => w.postMessage('skip'); };
+    if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); }); });
+    setInterval(() => reg.update(), 3600e3);
+  });
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
+</script>
+</body>
+</html>
